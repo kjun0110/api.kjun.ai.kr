@@ -1,0 +1,33 @@
+spring:
+  application:
+    name: auth-service
+  cloud:
+    config:
+      enabled: false
+    # 서브 라우터 설정 (Gateway에서 이 서비스로 라우팅)
+    # Gateway 설정:
+    #   - Path: /api/auth/**
+    #   - RewritePath: /api/auth/(?<segment>.*) → /${segment}
+    #   - URI: lb://auth-service (Eureka 로드밸런싱)
+    # 
+    # 요청 흐름:
+    #   1. 프론트엔드: POST /api/auth/kakao
+    #   2. Gateway: /api/auth/kakao 받음
+    #   3. Gateway: /api/auth 제거 → /kakao로 rewrite
+    #   4. auth-service: /kakao 받음
+    #   5. 컨트롤러 매핑:
+    #      - /kakao → KakaoController
+    #      - /google → GoogleController
+    #      - /naver → NaverController
+
+# Eureka 클라이언트 설정 (불필요 - Gateway에서 SimpleDiscoveryClient 사용)
+# Gateway에서 SimpleDiscoveryClient로 auth-service를 직접 등록하므로
+# auth-service는 Eureka에 등록할 필요가 없습니다
+# eureka:
+#   client:
+#     service-url:
+#       defaultZone: ${EUREKA_SERVER_URL:http://localhost:8761/eureka}
+#     fetch-registry: false
+#     register-with-eureka: false
+server:
+  port: 8081
